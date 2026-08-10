@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Cermat Bahasa Indonesia</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #182848;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: #555;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 25px;
+            text-align: left;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #e2e6ea;
+            border-color: #dae0e5;
+        }
+
+        .option-btn.correct {
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+            color: #155724;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+            color: #721c24;
+        }
+
+        .next-btn, .restart-btn {
+            margin-top: 25px;
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 30px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .next-btn:hover, .restart-btn:hover {
+            background-color: #3b5998;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .score-section h2 {
+            font-size: 28px;
+            color: #182848;
+            margin-bottom: 15px;
+        }
+
+        .score-section p {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Tampilan Kuis -->
+        <div id="quiz-box">
+            <h1>Kuis Cermat Bahasa Indonesia</h1>
+            <div class="quiz-header">
+                <span id="question-tracker">Soal 1 dari 5</span>
+                <span id="score-tracker">Skor: 0</span>
+            </div>
+            <div id="question" class="question-text">Pertanyaan akan muncul di sini...</div>
+            <div id="options" class="options-container">
+                <!-- Pilihan jawaban dimuat lewat JavaScript -->
+            </div>
+            <button id="next-btn" class="next-btn hide">Lanjut</button>
+        </div>
+
+        <!-- Tampilan Hasil Akhir -->
+        <div id="result-box" class="score-section hide">
+            <h2>Permainan Selesai!</h2>
+            <p id="final-score">Skor Akhir Anda: 0</p>
+            <p id="feedback-text"></p>
+            <button class="restart-btn" onclick="startQuiz()">Main Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Manakah penulisan kata baku yang tepat menurut KBBI?",
+                options: ["Apotik", "Apotek", "Apotick", "Apoteke"],
+                answer: 1
+            },
+            {
+                question: "Persamaan kata (sinonim) dari kata 'kredibel' adalah...",
+                options: ["Dapat dipercaya", "Sangat kuat", "Sulit dipahami", "Mudah dipengaruhi"],
+                answer: 0
+            },
+            {
+                question: "Pilihlah kalimat efektif di bawah ini yang paling tepat!",
+                options: [
+                    "Para hadirin sekalian dimohon untuk berdiri.",
+                    "Hadirin dimohon untuk berdiri.",
+                    "Sangat banyak anak-anak main di lapangan.",
+                    "Ia masuk ke dalam ruangan rapat."
+                ],
+                answer: 1
+            },
+            {
+                question: "Lawan kata (antonim) dari kata 'abstrak' adalah...",
+                options: ["Semu", "Konkret", "Kabur", "Maya"],
+                answer: 1
+            },
+            {
+                question: "Penulisan tanda baca dan huruf kapital yang benar berikut adalah...",
+                options: [
+                    "Ibu membeli pisang Ambon di pasar.",
+                    "Kemarin Presiden Joko Widodo meresmikan jembatan.",
+                    "Dimana rumah kamu tinggal?",
+                    "Saya lahir pada hari senin."
+                ],
+                answer: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        const quizBox = document.getElementById('quiz-box');
+        const resultBox = document.getElementById('result-box');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const nextButton = document.getElementById('next-btn');
+        const questionTracker = document.getElementById('question-tracker');
+        const scoreTracker = document.getElementById('score-tracker');
+        const finalScoreElement = document.getElementById('final-score');
+        const feedbackTextElement = document.getElementById('feedback-text');
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultBox.classList.add('hide');
+            quizBox.classList.remove('hide');
+            scoreTracker.textContent = `Skor: ${score}`;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            let currentQuestion = questions[currentQuestionIndex];
+            questionElement.textContent = currentQuestion.question;
+            questionTracker.textContent = `Soal ${currentQuestionIndex + 1} dari ${questions.length}`;
+
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.addEventListener('click', () => selectOption(index, button));
+                optionsElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.classList.add('hide');
+            while (optionsElement.firstChild) {
+                optionsElement.removeChild(optionsElement.firstChild);
+            }
+        }
+
+        function selectOption(selectedIndex, selectedButton) {
+            const correctIndex = questions[currentQuestionIndex].answer;
+            const allButtons = optionsElement.querySelectorAll('.option-btn');
+
+            allButtons.forEach(button => button.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                selectedButton.classList.add('correct');
+                score += 20;
+                scoreTracker.textContent = `Skor: ${score}`;
+            } else {
+                selectedButton.classList.add('wrong');
+                allButtons[correctIndex].classList.add('correct');
+            }
+
+            if (currentQuestionIndex < questions.length - 1) {
+                nextButton.classList.remove('hide');
+            } else {
+                nextButton.textContent = "Lihat Hasil";
+                nextButton.classList.remove('hide');
+            }
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+                nextButton.textContent = "Lanjut";
+            } else {
+                showResult();
+            }
+        });
+
+        function showResult() {
+            quizBox.classList.add('hide');
+            resultBox.classList.remove('hide');
+            finalScoreElement.textContent = `Skor Akhir Anda: ${score}`;
+
+            if (score === 100) {
+                feedbackTextElement.textContent = "Sempurna! Kemampuan Bahasa Indonesia Anda luar biasa!";
+            } else if (score >= 60) {
+                feedbackTextElement.textContent = "Bagus! Pengetahuan Bahasa Indonesia Anda cukup baik.";
+            } else {
+                feedbackTextElement.textContent = "Jangan berkecil hati! Mari belajar lagi dan coba kembali.";
+            }
+        }
+
+        // Jalankan game pertama kali
+        startQuiz();
+    </script>
+</body>
+</html>
